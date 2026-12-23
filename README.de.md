@@ -14,7 +14,7 @@ Dieses Repo erzeugt den Passcode. Ein vorübergehender [OpenThread-Border-Router
 | Diese Skripte auf macOS (Apple-Chip) und Ubuntu 24.04 | Mit Wegwerf-Netz und Test-Client getestet, nicht mit einem Kühlschrank |
 | Windows mit WSL2 | **Ungetestet.** Rückmeldungen willkommen. |
 | Thread-Netze ohne Apple-Router | **Ungetestet** |
-| Kühlschrank und vorhandene Router bilden ein gemeinsames Funknetz | **Offen**, siehe [unten](#offener-punkt) |
+| Kühlschrank und vorhandene Router bilden ein gemeinsames Funknetz | Bestätigt: Eine Thread-Lampe im Apple-Netz führte den Kühlschrank als verbundenen Router, siehe [unten](#ist-es-wirklich-ein-gemeinsames-netz) |
 
 ## Das brauchst du
 
@@ -32,18 +32,20 @@ Dieses Repo erzeugt den Passcode. Ein vorübergehender [OpenThread-Border-Router
 3. **In SmartThings:** Einstellungen → Thread-Netzwerk verwalten → Thread-Netzwerk vereinheitlichen → Einem anderen Netzwerk beitreten.
 4. **Passcode erzeugen** mit `router.sh code` und innerhalb von 10 Minuten in der App eingeben.
 5. **Warten.** Der Kühlschrank verband sich nach rund zwei Minuten und wechselte etwa fünf Minuten später das Netz.
-6. **Prüfen** mit `routers.py` oder auf der Thread-Seite von Home Assistant, danach `router.sh clean`.
+6. **Prüfen**, ob der Netzname stimmt, mit `routers.py` oder auf der Thread-Seite von Home Assistant, danach `router.sh clean`.
 
 > [!WARNING]
 > Die TLV-Zeichenkette enthält den Schlüssel deines Thread-Netzes. Poste sie nie in Issues, Chats oder Screenshots.
 
-## Offener Punkt
+## Ist es wirklich ein gemeinsames Netz?
 
-Nach dem Wechsel hatte der Kühlschrank den richtigen Netznamen, meldete aber noch eine andere **Partition** als die Apple-Router. Er hatte also die Zugangsdaten, war aber nicht mit deren Funknetz zusammengewachsen. Das war auch rund 15 Minuten später noch so. `routers.py` zeigt die Partition an.
+Der Netzname zeigt nur, dass der Kühlschrank die Zugangsdaten hat. Ob Router ein gemeinsames Funknetz bilden, zeigt die **Partition**. Der getestete Kühlschrank meldet über mDNS aber eine **veraltete Partition**, auch nach einem Neustart. In `routers.py` sieht er deshalb getrennt aus, obwohl er es nicht ist.
 
-Das kannst du versuchen: den Kühlschrank neu starten oder ein Thread-Gerät mit Netzstrom zwischen Kühlschrank und nächsten Router stellen. Hol ihn außerdem ins **selbe Subnetz** wie deine anderen Border-Router. Der Passcode klappte auch über zwei Subnetze, danach nutzten aber beide Seiten denselben IPv6-Bereich in getrennten Netzen. Das kann das Routing stören.
+Er war trotzdem im Netz: Eine Lampe in der Partition der Apple-Router hatte ihn 5 Sekunden vorher gehört und führte ihn als Router mit bestehender Verbindung. Auch die Rolle ist ein Hinweis: Allein in seiner Partition wäre er `leader`, nicht `router`.
 
-Wächst es bei dir zusammen, schreib bitte ein Issue mit Kühlschrankmodell, Softwarestand und deinen anderen Border-Routern.
+Unterscheiden sich die Partitionen, frag also ein anderes Thread-Gerät. Öffne in Home Assistant bei der Matter-Integration die Netzwerkansicht („Network visualization“) und such nach Verbindungen zwischen Kühlschrank und deinen Thread-Geräten. Gibt es keine, starte den Kühlschrank neu oder stell ein Thread-Gerät mit Netzstrom dazwischen.
+
+Wir empfehlen für den Kühlschrank **dasselbe Subnetz** wie für deine anderen Border-Router. Der Passcode klappte auch über zwei Subnetze, danach nutzten aber beide Seiten denselben IPv6-Bereich in getrennten Netzen. Das kann das Routing stören, beobachtet haben wir es bisher nicht.
 
 ## Mit Claude nutzen
 

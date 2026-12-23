@@ -24,7 +24,7 @@ SmartThings needs a one-time passcode from the network the fridge should join. `
    - No `Session` line after about two minutes: the fridge does not reach the router. Check VPN, firewall, subnet and the bridge.
    - `Session … connected`: passcode accepted. `Receive ActiveGet`: the fridge is reading the credentials.
    - Then wait. In the one documented run the network name changed about five minutes later. The user should not restart the fridge during that time.
-6. **Check with `routers.py`.** The fridge should show the target network, and the **same partition** as the other routers of that network. A different partition means it has the credentials but has not merged. Suggest the same subnet, a restart of the fridge, or a mains-powered Thread device nearby. In the documented run the partitions had not merged when last checked, so do not promise that this helps.
+6. **Check with `routers.py`.** The fridge should show the target network. Do not judge the mesh by the fridge's partition: the tested fridge kept announcing an outdated one over mDNS although it had joined. If the partitions differ, look at it from another Thread device, for example with Home Assistant's `matter/network_topology` command or "Network visualization" in the Matter integration. Links between the fridge and other Thread devices mean it is in the mesh. If there are none, suggest a restart of the fridge, the same subnet, or a mains-powered Thread device nearby.
 7. **Clean up** with `router.sh clean`, then remove the VM, the Python environment and any firewall rules. This deletes the stored credentials.
 
 ## By system

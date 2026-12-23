@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """List all Thread border routers on the LAN with network name, partition and role.
 
-Routers of one network should show the same partition. Needs: pip install zeroconf
+Routers of one mesh normally show the same partition. A Samsung Family Hub may announce
+an outdated one, so check it from another Thread device before you conclude it is separate.
+Needs: pip install zeroconf
 """
 import sys, time
 

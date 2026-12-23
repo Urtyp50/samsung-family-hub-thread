@@ -14,7 +14,7 @@ This repo creates the passcode for you. A temporary [OpenThread border router](h
 | These scripts on macOS (Apple silicon) and Ubuntu 24.04 | Tested with a throwaway network and a test client, not with a fridge |
 | Windows with WSL2 | **Untested.** Reports welcome. |
 | Thread networks without Apple border routers | **Untested** |
-| Fridge and existing routers form one mesh | **Open.** See [below](#known-open-point) |
+| Fridge and existing routers form one mesh | Confirmed: a Thread lamp in the Apple mesh listed the fridge as a connected router. See [below](#is-it-really-one-mesh) |
 
 ## What you need
 
@@ -32,14 +32,14 @@ This repo creates the passcode for you. A temporary [OpenThread border router](h
 3. **In SmartThings:** Settings → Manage Thread network → Unify Thread networks → Join another network. The names may differ by app version and language.
 4. **Create the passcode** with `router.sh code` and type it into the app within 10 minutes.
 5. **Wait.** The fridge connected after about two minutes and switched network about five minutes later.
-6. **Check** with `routers.py` or on Home Assistant's Thread page, then run `router.sh clean`.
+6. **Check** the network name with `routers.py` or on Home Assistant's Thread page, then run `router.sh clean`.
 
 > [!WARNING]
 > The dataset TLV contains the key to your Thread network. Never post it in an issue, a chat or a screenshot. If it leaks, the network needs new credentials.
 
-## Known open point
+## Is it really one mesh?
 
-After the switch the fridge had the right network name, but still reported a different **partition** than the Apple routers. So it had the credentials, but had not merged with their mesh. That was still so about 15 minutes later. `routers.py` shows this:
+The network name only shows that the fridge has the credentials. The **partition** shows whether routers share one mesh, but the fridge we tested announces an **outdated partition** over mDNS. Even after a restart, `routers.py` showed this:
 
 ```
 NETWORK                 PARTITION   ROLE      ROUTER
@@ -47,9 +47,11 @@ MyHome                  4ef17567    router    OpenThread BorderRouter #XXXX   <-
 MyHome                  6775f14e    leader    Apple TV
 ```
 
-Things to try: restart the fridge, or put a mains-powered Thread device between the fridge and the next router. Also put the fridge in the **same subnet** as your other border routers. The passcode worked across two subnets, but both sides then used the same IPv6 prefix in separate networks, which can break routing.
+It was in the mesh anyway. A lamp in partition `6775f14e` had heard the fridge 5 seconds earlier and listed it as a router with an established link. The role is a hint too: a router alone in its partition would be `leader`, not `router`.
 
-If yours merges, please open an issue with the fridge model, software version and your other border routers.
+So if the partitions differ, ask another Thread device. In Home Assistant, open **Network visualization** in the Matter integration and look for links between the fridge and your Thread devices. If there are none, restart the fridge or put a mains-powered Thread device between it and the next router.
+
+We recommend putting the fridge in the **same subnet** as your other border routers. The passcode worked across two subnets, but both sides then used the same IPv6 prefix in separate networks, which can break routing. We have not seen that happen so far.
 
 ## How it works
 
